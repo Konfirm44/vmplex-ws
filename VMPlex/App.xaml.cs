@@ -2,10 +2,12 @@
 using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
+using System.Runtime.InteropServices.ComTypes;
+using System.Text;
 using System.Windows;
 using EasyWMI;
 using HyperV;
-using IWshRuntimeLibrary;
 using Microsoft.Win32;
 
 namespace VMPlex
@@ -174,12 +176,11 @@ namespace VMPlex
                 System.IO.File.Copy(Process.GetCurrentProcess().MainModule.FileName, program);
                 SetUninstallKey(program, programDir);
 
-                var shell = new WshShell();
-                var shortcut = (IWshShortcut)shell.CreateShortcut(Path.Combine(startMenu, ProgramLnk));
-                shortcut.Description = ProgramName;
-                shortcut.TargetPath = program;
-                shortcut.WorkingDirectory = programDir;
-                shortcut.Save();
+                CreateShortcut(
+                    Path.Combine(startMenu, ProgramLnk),
+                    program,
+                    programDir,
+                    ProgramName);
             }
             catch (Exception e)
             {
@@ -251,6 +252,47 @@ namespace VMPlex
                 key.SetValue("NoRepair", 1);
                 key.SetValue("HelpLink", "https://github.com/0xf005ba11/vmplex-ws/issues");
                 key.SetValue("URLInfoAbout", "https://github.com/0xf005ba11/vmplex-ws");
+            }
+        }
+        [ComImport, Guid("00021401-0000-0000-C000-000000000046")]
+        private class ShellLink { }
+
+        [ComImport, InterfaceType(ComInterfaceType.InterfaceIsIUnknown), Guid("000214F9-0000-0000-C000-000000000046")]
+        private interface IShellLinkW
+        {
+            void GetPath([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszFile, int cchMaxPath, IntPtr pfd, uint fFlags);
+            void GetIDList(out IntPtr ppidl);
+            void SetIDList(IntPtr pidl);
+            void GetDescription([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszName, int cchMaxName);
+            void SetDescription([MarshalAs(UnmanagedType.LPWStr)] string pszName);
+            void GetWorkingDirectory([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszDir, int cchMaxPath);
+            void SetWorkingDirectory([MarshalAs(UnmanagedType.LPWStr)] string pszDir);
+            void GetArguments([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszArgs, int cchMaxPath);
+            void SetArguments([MarshalAs(UnmanagedType.LPWStr)] string pszArgs);
+            void GetHotkey(out short pwHotkey);
+            void SetHotkey(short wHotkey);
+            void GetShowCmd(out int piShowCmd);
+            void SetShowCmd(int iShowCmd);
+            void GetIconLocation([Out, MarshalAs(UnmanagedType.LPWStr)] StringBuilder pszIconPath, int cchIconPath, out int piIcon);
+            void SetIconLocation([MarshalAs(UnmanagedType.LPWStr)] string pszIconPath, int iIcon);
+            void SetRelativePath([MarshalAs(UnmanagedType.LPWStr)] string pszPathRel, uint dwReserved);
+            void Resolve(IntPtr hwnd, uint fFlags);
+            void SetPath([MarshalAs(UnmanagedType.LPWStr)] string pszFile);
+        }
+
+        private static void CreateShortcut(string shortcutPath, string targetPath, string workingDirectory, string description)
+        {
+            var link = (IShellLinkW)new ShellLink();
+            try
+            {
+                link.SetDescription(description);
+                link.SetPath(targetPath);
+                link.SetWorkingDirectory(workingDirectory);
+                ((IPersistFile)link).Save(shortcutPath, false);
+            }
+            finally
+            {
+                Marshal.FinalReleaseComObject(link);
             }
         }
     }

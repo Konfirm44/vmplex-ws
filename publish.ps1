@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-    Builds hvintegrate and publishes VMPlex as a single-file executable.
+    Builds hvintegrate and publishes VMPlex as a single-file executable using the dotnet CLI.
 .PARAMETER Profile
     Which publish profile(s) to build: All, SelfContained, or FrameworkDependent.
 .PARAMETER Configuration
@@ -17,31 +17,12 @@ param(
 
 $ErrorActionPreference = "Stop"
 
-function Resolve-MSBuild {
-    $cmd = Get-Command msbuild -ErrorAction SilentlyContinue
-    if ($cmd) {
-        return $cmd.Source
-    }
-
-    $vswhere = Join-Path ${env:ProgramFiles(x86)} "Microsoft Visual Studio\Installer\vswhere.exe"
-    if (Test-Path $vswhere) {
-        $found = & $vswhere -latest -products * -requires Microsoft.Component.MSBuild -find "MSBuild\**\Bin\MSBuild.exe" | Select-Object -First 1
-        if ($found -and (Test-Path $found)) {
-            return $found
-        }
-    }
-
-    throw "MSBuild.exe not found. Install Visual Studio or Visual Studio Build Tools with MSBuild."
-}
-
-$msbuild = Resolve-MSBuild
 $repoRoot = $PSScriptRoot
 $hvProject = Join-Path $repoRoot "hvintegrate\hvintegrate.csproj"
 $vmplexProject = Join-Path $repoRoot "VMPlex\VMPlex.csproj"
 
-Write-Host "Using MSBuild: $msbuild"
 Write-Host "Building hvintegrate ($Configuration)..."
-& $msbuild $hvProject /t:Restore,Build /p:Configuration=$Configuration /v:minimal
+dotnet build $hvProject -c $Configuration -v minimal
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $profiles = if ($Profile -eq "All") { @("SelfContained", "FrameworkDependent") } else { @($Profile) }
@@ -49,7 +30,7 @@ $profiles = if ($Profile -eq "All") { @("SelfContained", "FrameworkDependent") }
 foreach ($p in $profiles) {
     Write-Host ""
     Write-Host "Publishing VMPlex ($p, $Configuration)..."
-    & $msbuild $vmplexProject /t:Restore,Publish /p:Configuration=$Configuration /p:PublishProfile=$p /v:minimal
+    dotnet publish $vmplexProject -c $Configuration /p:PublishProfile=$p -v minimal
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
     $outDir = Join-Path $repoRoot "bin\Publish\$p"
