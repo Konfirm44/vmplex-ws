@@ -1,6 +1,6 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net10.0-windows</TargetFramework>
     <OutputType>WinExe</OutputType>
     <PublishUrl>publish\</PublishUrl>
     <Install>true</Install>
@@ -25,8 +25,8 @@
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\VMPlex.ico</ApplicationIcon>
-    <!-- WFAC010 assumes a WinForms entry point; this WPF app requires PerMonitorV2 in app.manifest -->
-    <NoWarn>CA2200,CA1416,WFAC010</NoWarn>
+    <!-- WFO0003 assumes a WinForms entry point; this WPF app requires PerMonitorV2 in app.manifest -->
+    <NoWarn>CA2200,CA1416,WFO0003</NoWarn>
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">

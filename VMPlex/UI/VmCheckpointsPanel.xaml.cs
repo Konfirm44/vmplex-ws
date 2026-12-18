@@ -15,9 +15,7 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using System.Threading;
-using System.Windows.Forms.Design;
 using InplaceEditBoxLib;
-using System.Windows.Forms;
 using InplaceEditBoxLib.Events;
 
 namespace VMPlex.UI
