@@ -39,6 +39,8 @@ namespace VMPlex.UI
             //
             // Make sure all the callbacks are removed so disposal works.
             //
+            m_timer.Stop();
+            m_timer.Tick -= OnResizeTimer;
             rdpGrid.SizeChanged -= OnGridSizeChanged;
             rdpHost.DpiChanged -= RdpHost_DpiChanged;
             rdp.DesktopResized -= OnRdpDesktopResized;

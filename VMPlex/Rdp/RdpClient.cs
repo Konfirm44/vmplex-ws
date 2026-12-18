@@ -363,6 +363,10 @@ namespace VMPlex
             Debug.Assert(m_vm != null);
 
             IMsvm_ComputerSystem vm = VMManager.GetVMByGuid(e.TargetInstance.Name);
+            if (vm == null)
+            {
+                return;
+            }
 
             if (vm.EnabledState == m_vm.State && vm.EnhancedSessionModeState == m_vm.EnhancedSessionModeState)
             {
@@ -602,11 +606,11 @@ namespace VMPlex
                 }
             }
 
-            if (width == double.NaN)
+            if (double.IsNaN(width))
             {
                 width = (double)ClientRectangle.Width;
             }
-            if (height == double.NaN)
+            if (double.IsNaN(height))
             {
                 height = (double)ClientRectangle.Height;
             }

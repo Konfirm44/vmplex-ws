@@ -25,13 +25,13 @@ namespace EasyWMI
         public IEnumerable<T> GetInstances<T>()
         {
             var name = WmiClassImpl.ClassName<T>();
-            var wmiClass = new ManagementClass(Scope, new ManagementPath(name.ClassName), new ObjectGetOptions());
+            using var wmiClass = new ManagementClass(Scope, new ManagementPath(name.ClassName), new ObjectGetOptions());
             return GenList<T>(wmiClass.GetInstances());
         }
 
         public IEnumerable<T> QueryInstances<T>(string query)
         {
-            var searcher = new ManagementObjectSearcher(Scope, new WqlObjectQuery(query));
+            using var searcher = new ManagementObjectSearcher(Scope, new WqlObjectQuery(query));
             return GenList<T>(searcher.Get());
         }
 

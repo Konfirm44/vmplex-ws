@@ -34,7 +34,9 @@ namespace EasyWMI
 
         public void Stop()
         {
+            m_watcher.EventArrived -= EventProxy;
             m_watcher.Stop();
+            m_watcher.Dispose();
         }
     }
 

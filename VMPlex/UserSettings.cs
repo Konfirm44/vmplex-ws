@@ -511,7 +511,7 @@ namespace VMPlex
                 // changes. Also, we don't have access to the modern WFP here
                 // so show an old school message box.
                 //
-                if ((DateTime.Now - LastReloadErrorTime).Seconds > 3)
+                if ((DateTime.Now - LastReloadErrorTime).TotalSeconds > 3)
                 {
                     UI.MessageBox.Show(
                          MessageBoxImage.Error,

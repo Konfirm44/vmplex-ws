@@ -124,8 +124,15 @@ namespace VMPlex
             AssignProcessToJobObject(selfJobObject, Process.GetCurrentProcess().Handle);
 
             IntPtr jobInfoPtr = Marshal.AllocHGlobal(Marshal.SizeOf(jobInfo));
-            Marshal.StructureToPtr(jobInfo, jobInfoPtr, false);
-            SetInformationJobObject(selfJobObject, JOBOBJECTINFOCLASS.ExtendedLimitInformation, jobInfoPtr, (uint)Marshal.SizeOf(jobInfo));
+            try
+            {
+                Marshal.StructureToPtr(jobInfo, jobInfoPtr, false);
+                SetInformationJobObject(selfJobObject, JOBOBJECTINFOCLASS.ExtendedLimitInformation, jobInfoPtr, (uint)Marshal.SizeOf(jobInfo));
+            }
+            finally
+            {
+                Marshal.FreeHGlobal(jobInfoPtr);
+            }
         }
 
         private static string HVIntegrateFileName = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "\\hvintegrate.exe";
@@ -142,13 +149,13 @@ namespace VMPlex
         static public void ExtractResource(string Name, string Path)
         {
             var assembly = Assembly.GetExecutingAssembly();
-            var stream = assembly.GetManifestResourceStream(Name);
+            using var stream = assembly.GetManifestResourceStream(Name);
             if ((stream == null) || (stream.Length == 0))
             {
                 throw new Exception($"Resource {Name} not found!");
             }
             var bytes = new byte[stream.Length];
-            stream.Read(bytes);
+            stream.ReadExactly(bytes);
             File.WriteAllBytes(Path, bytes);
         }
 

@@ -23,8 +23,9 @@ namespace VMPlex
         //private static WMIHelper helper = new WMIHelper(Namespace);
         private static WmiScope scope;
 
-        private static string GuidSelector(string guid) => "SELECT * FROM Msvm_ComputerSystem WHERE Name='" + guid + "'";
-        private static string NameSelector(string name) => "SELECT * FROM Msvm_ComputerSystem WHERE ElementName='" + name + "'";
+        private static string EscapeWql(string value) => value.Replace("\\", "\\\\").Replace("'", "\\'");
+        private static string GuidSelector(string guid) => "SELECT * FROM Msvm_ComputerSystem WHERE Name='" + EscapeWql(guid) + "'";
+        private static string NameSelector(string name) => "SELECT * FROM Msvm_ComputerSystem WHERE ElementName='" + EscapeWql(name) + "'";
 
         public static IMsvm_ComputerSystem GetVM(string name) =>
             scope.QueryInstances<IMsvm_ComputerSystem>(NameSelector(name)).FirstOrDefault();
@@ -33,12 +34,12 @@ namespace VMPlex
             scope.QueryInstances<IMsvm_ComputerSystem>(GuidSelector(guid)).FirstOrDefault();
 
         public static IMsvm_VirtualSystemSettingData GetVMSettingData(string id) =>
-            scope.QueryInstances<IMsvm_VirtualSystemSettingData>("SELECT * FROM Msvm_VirtualSystemSettingData WHERE InstanceID='" + id + "'").FirstOrDefault();
+            scope.QueryInstances<IMsvm_VirtualSystemSettingData>("SELECT * FROM Msvm_VirtualSystemSettingData WHERE InstanceID='" + EscapeWql(id) + "'").FirstOrDefault();
 
         public static IMsvm_VirtualSystemSnapshotService SnapshotService => scope.GetInstance<IMsvm_VirtualSystemSnapshotService>();
 
         public static WmiSubscription<IMsvm_ComputerSystem> CreateMsvmWatcher(string guid) =>
-            scope.Subscribe<IMsvm_ComputerSystem>("SELECT * FROM __InstanceModificationEvent WITHIN 1 WHERE TargetInstance ISA 'Msvm_ComputerSystem' AND TargetInstance.Name = '" + guid + "'");
+            scope.Subscribe<IMsvm_ComputerSystem>("SELECT * FROM __InstanceModificationEvent WITHIN 1 WHERE TargetInstance ISA 'Msvm_ComputerSystem' AND TargetInstance.Name = '" + EscapeWql(guid) + "'");
 
         public enum SnapshotType : ushort
         {
@@ -234,7 +235,10 @@ namespace VMPlex
         private void OnCreateInstance(object sender, WmiEvent<IMsvm_ComputerSystem> e)
         {
             IMsvm_ComputerSystem target = e.TargetInstance;
-            VirtualMachines.Add(new VirtualMachine(target));
+            lock (vmListLock)
+            {
+                VirtualMachines.Add(new VirtualMachine(target));
+            }
             UpdateSummaryInformation();
             //OnVmCreated(this, target);
         }
