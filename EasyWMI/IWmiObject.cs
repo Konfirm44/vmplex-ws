@@ -9,7 +9,7 @@ namespace EasyWMI
 {
     public abstract class IWmiObject
     {
-        public ManagementBaseObject __Instance { get; protected set; }
+        public ManagementBaseObject __Instance { get; protected set; } = null!;
 
         public T[] GetAssociated<T>(string association)
         {

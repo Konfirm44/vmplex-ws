@@ -25,7 +25,8 @@
     <ImportWindowsDesktopTargets>true</ImportWindowsDesktopTargets>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon>Resources\VMPlex.ico</ApplicationIcon>
-    <NoWarn>CA2200,CA1416</NoWarn>
+    <!-- WFAC010 assumes a WinForms entry point; this WPF app requires PerMonitorV2 in app.manifest -->
+    <NoWarn>CA2200,CA1416,WFAC010</NoWarn>
     <Nullable>annotations</Nullable>
   </PropertyGroup>
   <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|AnyCPU' ">

@@ -42,7 +42,7 @@ namespace VMPlex
         // View model support for renaming via UI
         public event RequestEditEventHandler RequestEdit;
         public event ShowNotificationEventHandler ShowNotificationMessage;
-        public event EventHandler CanExecuteChanged;
+        public event EventHandler CanExecuteChanged { add { } remove { } }
 
         public void RequestEditMode(RequestEditEvent request)
         {
