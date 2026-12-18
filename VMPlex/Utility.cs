@@ -135,7 +135,11 @@ namespace VMPlex
             }
         }
 
-        private static string HVIntegrateFileName = Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) + "\\hvintegrate.exe";
+        private static string HVIntegrateFileName = Path.Combine(
+            Path.GetDirectoryName(Assembly.GetExecutingAssembly().Location) is string dir && dir.Length > 0
+                ? dir
+                : AppContext.BaseDirectory,
+            "hvintegrate.exe");
 
         static public void LaunchHVIntegrateInJob(string[] args)
         {
